@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Избранное</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Проверка авторизации -->
+  <script src="auth.js"></script>
+  <script>requireAuth();</script>
+
+</head>
+<body>
+  <script src="auth.js"></script>
+<script>checkAuth();</script>
+
+
+  <div class="container">
+
+    <header class="header">
+      <h1>Избранные товары</h1>
+      <a class="fav-link" href="main.html">⬅ Назад</a>
+    </header>
+
+    <main>
+      <div class="products" id="favorite-list"></div>
+    </main>
+
+  </div>
+
+<script>
+  const products = JSON.parse(localStorage.getItem("products")) || [];
+  const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+  function renderFavorites() {
+    const container = document.getElementById("favorite-list");
+    container.innerHTML = "";
+
+    const favProducts = products.filter(p => favorites.includes(p.id));
+
+    if (favProducts.length === 0) {
+      container.innerHTML = "<h2>У вас нет избранных товаров ❤️</h2>";
+      return;
+    }
+
+    favProducts.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.innerHTML = `
+        <div class="img"><img src="${item.img}"></div>
+        <p class="name">${item.name}</p>
+        <p class="price">${item.price} ₸</p>
+      `;
+
+      container.appendChild(card);
+    });
+  }
+
+  renderFavorites();
+</script>
+
+</body>
+</html>

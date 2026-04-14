@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мои заказы</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<script src="auth.js"></script>
+
+<div class="container">
+
+  <header class="header">
+    <h1>Мои заказы</h1>
+    <a href="main.html" class="fav-link">⬅ На главную</a>
+  </header>
+
+  <main>
+    <div id="orders-list"></div>
+  </main>
+
+</div>
+
+<script>
+
+  /* ------------- 🔐 Проверка входа ------------- */
+  const user = localStorage.getItem("user");
+  if (!user) {
+    window.location.href = "login.html"; 
+  }
+
+  /* ------------- Загрузка заказов ------------- */
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+  /* ------------- 🗑 Удаление одного заказа ------------- */
+  function deleteOrder(index) {
+    if (!confirm("Удалить этот заказ?")) return;
+
+    orders.splice(index, 1);
+    localStorage.setItem("orders", JSON.stringify(orders));
+    renderOrders();
+  }
+
+  /* 🗑 Удалить все заказы (по желанию) */
+  function deleteAllOrders() {
+    if (!confirm("Удалить ВСЕ заказы?")) return;
+
+    orders = [];
+    localStorage.setItem("orders", JSON.stringify([]));
+    renderOrders();
+  }
+
+  /* ------------- 📄 Отображение заказов ------------- */
+  function renderOrders() {
+    const container = document.getElementById("orders-list");
+    container.innerHTML = "";
+
+    if (orders.length === 0) {
+      container.innerHTML = `
+        <h2 style="text-align:center; margin-top:40px;">У вас пока нет заказов 📭</h2>
+      `;
+      return;
+    }
+
+    orders.forEach((order, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.marginBottom = "25px";
+      card.style.padding = "15px";
+      card.style.border = "1px solid #ddd";
+      card.style.borderRadius = "10px";
+
+      let productListHTML = "";
+
+      if (order.items && order.items.length > 0) {
+        order.items.forEach(item => {
+          productListHTML += `
+            <div style="display:flex; align-items:center; gap:10px; margin:10px 0;">
+              <img src="${item.img}" style="width:50px; height:50px; border-radius:10px;">
+              <p>${item.name} — <b>${item.price} ₸</b></p>
+            </div>
+          `;
+        });
+      } else {
+        productListHTML = "<p>Товары не найдены</p>";
+      }
+
+      card.innerHTML = `
+        <h3>Заказ №${index + 1}</h3>
+        <p><b>Дата:</b> ${order.date || "не указана"}</p>
+        <p><b>Сумма заказа:</b> ${order.total || 0} ₸</p>
+
+        <h4>Товары:</h4>
+        ${productListHTML}
+
+        <button onclick="deleteOrder(${index})" 
+                style="margin-top:15px; padding:10px 15px; background:red; color:white; border:none; border-radius:8px; cursor:pointer;">
+          🗑 Удалить заказ
+        </button>
+      `;
+
+      container.appendChild(card);
+    });
+
+    /* Кнопка удалить всё (если нужно) */
+    const deleteAllBtn = document.createElement("button");
+    deleteAllBtn.textContent = "Удалить все";
+    deleteAllBtn.style.cssText = `
+      margin-top: 20px;
+      padding: 12px 18px;
+      background: #444;
+      color: white;
+      border: none;
+      width: 100%;
+      border-radius: 10px;
+      cursor: pointer;
+    `;
+    deleteAllBtn.onclick = deleteAllOrders;
+
+    container.appendChild(deleteAllBtn);
+  }
+
+  renderOrders();
+</script>
+
+</body>
+</html>

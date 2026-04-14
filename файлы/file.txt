@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Корзина</title>
+
+  <!-- <link rel="stylesheet" href="cart.css"> -->
+
+</head>
+
+<style>
+
+  body {
+
+  background: #a4cbef;
+
+  display: flex;
+
+  justify-content: center;
+
+  padding: 20px;
+
+  font-family: Arial, sans-serif;
+
+}
+
+
+
+.container {
+
+  background: white;
+
+  width: 95%;
+
+  max-width: 500px;
+
+  padding: 20px;
+
+  border-radius: 20px;
+
+}
+
+
+
+header {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  margin-bottom: 20px;
+
+}
+
+
+
+.back {
+
+  text-decoration: none;
+
+  color: #5ba1ff;
+
+  font-weight: bold;
+
+}
+
+
+
+.cart-list {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 15px;
+
+}
+
+
+
+.item {
+
+  display: flex;
+
+  align-items: center;
+
+  background: #f8f8f8;
+
+  padding: 10px;
+
+  border-radius: 12px;
+
+}
+
+
+
+.item img {
+
+  width: 70px;
+
+  height: 70px;
+
+  object-fit: cover;
+
+  border-radius: 10px;
+
+  margin-right: 10px;
+
+}
+
+
+
+.info {
+
+  flex: 1;
+
+}
+
+
+
+.name {
+
+  font-size: 16px;
+
+  font-weight: bold;
+
+}
+
+
+
+.price {
+
+  color: #444;
+
+}
+
+
+
+.remove {
+
+  padding: 6px 10px;
+
+  background: #ff4f4f;
+
+  color: white;
+
+  border: none;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+}
+
+
+
+.bottom {
+
+  margin-top: 20px;
+
+  padding-top: 10px;
+
+  border-top: 1px solid #ddd;
+
+}
+
+
+
+.total {
+
+  font-size: 18px;
+
+  margin-bottom: 10px;
+
+}
+
+
+
+#checkout {
+
+  width: 100%;
+
+  padding: 12px;
+
+  background: #5ba1ff;
+
+  color: white;
+
+  font-size: 16px;
+
+  border: none;
+
+  border-radius: 12px;
+
+  cursor: pointer;
+
+}
+
+
+
+</style>
+
+<body>
+
+
+
+<div class="container">
+
+
+
+  <header>
+
+    <h1>Корзина</h1>
+
+    <a href="main.html" class="back">← Назад в магазин</a>
+
+  </header>
+
+
+
+  <div id="cart-items" class="cart-list"></div>
+
+
+
+  <div class="bottom">
+
+    <p class="total">ИТОГО: <span id="total-sum">0 ₸</span></p>
+
+    <button id="checkout">Оформить заказ</button>
+
+  </div>
+
+
+
+</div>
+
+
+
+<script>
+
+  // Загружаем корзину
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+
+
+function renderCart() {
+
+  const container = document.getElementById("cart-items");
+
+  const totalSum = document.getElementById("total-sum");
+
+
+
+  container.innerHTML = "";
+
+
+
+  let sum = 0;
+
+
+
+  cart.forEach((item, index) => {
+
+    sum += item.price;
+
+
+
+    const div = document.createElement("div");
+
+    div.className = "item";
+
+
+
+    div.innerHTML = `
+
+      <img src="${item.img}">
+
+      <div class="info">
+
+        <p class="name">${item.name}</p>
+
+        <p class="price">${item.price} ₸</p>
+
+      </div>
+
+      <button class="remove" onclick="removeItem(${index})">×</button>
+
+    `;
+
+
+
+    container.appendChild(div);
+
+  });
+
+
+
+  totalSum.textContent = sum + " ₸";
+
+}
+
+
+
+function removeItem(i) {
+
+  cart.splice(i, 1);
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  renderCart();
+
+}
+
+
+
+// =====================
+
+//  СОЗДАНИЕ ЗАКАЗА
+
+// =====================
+
+document.getElementById("checkout").onclick = () => {
+
+  if (cart.length === 0) {
+
+    alert("Корзина пуста!");
+
+    return;
+
+  }
+
+
+
+  const sum = cart.reduce((s, p) => s + p.price, 0);
+
+
+
+  // --- СОЗДАЁМ ЗАКАЗ ---
+
+  const newOrder = {
+
+    date: new Date().toLocaleString(),
+
+    items: cart,
+
+    total: sum
+
+  };
+
+
+
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+  orders.push(newOrder);
+
+
+
+  localStorage.setItem("orders", JSON.stringify(orders));
+
+
+
+  alert("Спасибо за заказ! Сумма: " + sum + " ₸");
+
+
+
+  // очищаем корзину
+
+  cart = [];
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  renderCart();
+
+
+
+  // переход на страницу заказов
+
+  window.location.href = "orders.html";
+
+};
+
+
+
+// Запуск
+
+renderCart();
+
+
+
+</script>
+
+</body>
+
+</html>  <!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Избранное</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+</head>
+
+<body>
+
+  <div class="container">
+
+
+
+    <header class="header">
+
+      <h1>Избранные товары</h1>
+
+      <a class="fav-link" href="main.html">⬅ Назад</a>
+
+    </header>
+
+
+
+    <main>
+
+      <div class="products" id="favorite-list"></div>
+
+    </main>
+
+
+
+  </div>
+
+
+
+  <script>
+
+    // Загружаем корзину
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+
+
+function renderCart() {
+
+  const container = document.getElementById("cart-items");
+
+  const totalSum = document.getElementById("total-sum");
+
+
+
+  container.innerHTML = "";
+
+
+
+  let sum = 0;
+
+
+
+  cart.forEach((item, index) => {
+
+    sum += item.price;
+
+
+
+    const div = document.createElement("div");
+
+    div.className = "item";
+
+
+
+    div.innerHTML = `
+
+      <img src="${item.img}">
+
+      <div class="info">
+
+        <p class="name">${item.name}</p>
+
+        <p class="price">${item.price} ₸</p>
+
+      </div>
+
+      <button class="remove" onclick="removeItem(${index})">×</button>
+
+    `;
+
+
+
+    container.appendChild(div);
+
+  });
+
+
+
+  totalSum.textContent = sum + " ₸";
+
+}
+
+
+
+function removeItem(i) {
+
+  cart.splice(i, 1);
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  renderCart();
+
+}
+
+
+
+// =====================
+
+//  СОЗДАНИЕ ЗАКАЗА
+
+// =====================
+
+document.getElementById("checkout").onclick = () => {
+
+  if (cart.length === 0) {
+
+    alert("Корзина пуста!");
+
+    return;
+
+  }
+
+
+
+  const sum = cart.reduce((s, p) => s + p.price, 0);
+
+
+
+  // --- СОЗДАЁМ ЗАКАЗ ---
+
+  const newOrder = {
+
+    date: new Date().toLocaleString(),
+
+    items: cart,
+
+    total: sum
+
+  };
+
+
+
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+  orders.push(newOrder);
+
+
+
+  localStorage.setItem("orders", JSON.stringify(orders));
+
+
+
+  alert("Спасибо за заказ! Сумма: " + sum + " ₸");
+
+
+
+  // очищаем корзину
+
+  cart = [];
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  renderCart();
+
+
+
+  // переход на страницу заказов
+
+  window.location.href = "orders.html";
+
+};
+
+
+
+// Запуск
+
+renderCart();
+
+</script>
+
+</body>
+
+</html> <!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Вход / Регистрация</title>
+
+  <!-- <link rel="stylesheet" href="login.css"> -->
+
+  <style>
+
+    * {
+
+  margin: 0;
+
+  padding: 0;
+
+  box-sizing: border-box;
+
+  font-family: Arial;
+
+}
+
+
+
+body {
+
+  background: #a4cbef;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  height: 100vh;
+
+}
+
+
+
+.wrapper {
+
+  background: white;
+
+  width: 350px;
+
+  padding: 25px;
+
+  border-radius: 15px;
+
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+
+}
+
+
+
+.tabs {
+
+  display: flex;
+
+  gap: 10px;
+
+  margin-bottom: 20px;
+
+}
+
+
+
+.tab {
+
+  flex: 1;
+
+  padding: 10px;
+
+  border-radius: 10px;
+
+  border: none;
+
+  cursor: pointer;
+
+  font-weight: bold;
+
+  background: #e1e1e1;
+
+}
+
+
+
+.tab.active {
+
+  background: #5ba1ff;
+
+  color: white;
+
+}
+
+
+
+.form {
+
+  display: none;
+
+  flex-direction: column;
+
+  gap: 10px;
+
+}
+
+
+
+.form.active {
+
+  display: flex;
+
+}
+
+
+
+form h2 {
+
+  margin-bottom: 10px;
+
+}
+
+
+
+input {
+
+  padding: 10px;
+
+  border-radius: 8px;
+
+  border: 1px solid #ccc;
+
+}
+
+
+
+button {
+
+  padding: 10px;
+
+  border-radius: 10px;
+
+  background: #5ba1ff;
+
+  color: white;
+
+  border: none;
+
+  cursor: pointer;
+
+  margin-top: 10px;
+
+  font-size: 15px;
+
+}
+
+
+
+  </style>
+
+</head>
+
+<body>
+
+
+
+<div class="wrapper">
+
+
+
+  <div class="tabs">
+
+    <button class="tab active" id="loginTab">Вход</button>
+
+    <button class="tab" id="registerTab">Регистрация</button>
+
+  </div>
+
+
+
+  <!-- Форма входа -->
+
+  <form id="loginForm" class="form active">
+
+    <h2>Вход</h2>
+
+
+
+    <label>Email</label>
+
+    <input type="email" id="loginEmail" required>
+
+
+
+    <label>Пароль</label>
+
+    <input type="password" id="loginPassword" required>
+
+
+
+    <button type="button" onclick="loginUser()">Войти</button>
+
+  </form>
+
+
+
+  <!-- Форма регистрации -->
+
+  <form id="registerForm" class="form">
+
+    <h2>Регистрация</h2>
+
+
+
+    <label>Имя</label>
+
+    <input type="text" id="regName" required>
+
+
+
+    <label>Email</label>
+
+    <input type="email" id="regEmail" required>
+
+
+
+    <label>Пароль</label>
+
+    <input type="password" id="regPassword" required>
+
+
+
+    <button type="button" onclick="registerUser()">Создать аккаунт</button>
+
+  </form>
+
+
+
+</div>
+
+
+
+<script >
+
+  // Переключение вкладок
+
+document.getElementById("loginTab").onclick = () => showForm("login");
+
+document.getElementById("registerTab").onclick = () => showForm("register");
+
+
+
+function showForm(type) {
+
+  const loginForm = document.getElementById("loginForm");
+
+  const registerForm = document.getElementById("registerForm");
+
+
+
+  const loginTab = document.getElementById("loginTab");
+
+  const registerTab = document.getElementById("registerTab");
+
+
+
+  if (type === "login") {
+
+    loginForm.classList.add("active");
+
+    registerForm.classList.remove("active");
+
+
+
+    loginTab.classList.add("active");
+
+    registerTab.classList.remove("active");
+
+  } else {
+
+    registerForm.classList.add("active");
+
+    loginForm.classList.remove("active");
+
+
+
+    registerTab.classList.add("active");
+
+    loginTab.classList.remove("active");
+
+  }
+
+}
+
+
+
+// РЕГИСТРАЦИЯ
+
+function registerUser() {
+
+  const name = document.getElementById("regName").value;
+
+  const email = document.getElementById("regEmail").value;
+
+  const password = document.getElementById("regPassword").value;
+
+
+
+  if (!name || !email || !password) {
+
+    alert("Заполните все поля!");
+
+    return;
+
+  }
+
+
+
+  const user = { name, email, password };
+
+  localStorage.setItem("user", JSON.stringify(user));
+
+
+
+  alert("Аккаунт создан!");
+
+  showForm("login");
+
+}
+
+
+
+// ВХОД
+
+function loginUser() {
+
+  const email = document.getElementById("loginEmail").value;
+
+  const password = document.getElementById("loginPassword").value;
+
+
+
+  const savedUser = JSON.parse(localStorage.getItem("user"));
+
+
+
+  if (!savedUser) {
+
+    alert("Пользователь не найден!");
+
+    return;
+
+  }
+
+
+
+  if (email === savedUser.email && password === savedUser.password) {
+
+    alert("Вход успешный!");
+
+    window.location.href = "main.html";
+
+  } else {
+
+    alert("Неверный email или пароль!");
+
+  }
+
+}
+
+
+
+</script>
+
+</body>
+
+</html>   <!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>E-COMMERCE APP</title>
+
+  <link rel="stylesheet" href="/style.css" />
+
+</head>
+
+<body>
+
+  <script src="auth.js"></script>
+
+  <div class="container">
+
+   
+
+    <header class="header">
+
+      <h1 class="logo">Сүт өнімдері</h1>
+
+
+
+      <div class="header-right">
+
+        <a href="cart.html" class="cart-link">🛒 <span id="cart-count">0</span></a>
+
+        <a href="favorites.html" class="fav-link">❤️</a>
+
+        <a href="orders.html" class="zakaz">Мои заказы</a>
+
+        <a href="login.html" class="registration">
+
+          <img style="width: 25px;" src="https://cdn-icons-png.flaticon.com/128/1144/1144760.png">
+
+        </a>
+
+      </div>
+
+    </header>
+
+
+
+    <main>
+
+      <h2>Все товары</h2>
+
+
+
+      <div class="search">
+
+        <input type="text" id="searchInput" placeholder="Поиск товаров..." />
+
+      </div>
+
+
+
+      <div class="products" id="product-list"></div>
+
+    </main>
+
+
+
+  </div>
+
+
+
+  <script src="script.js"></script>
+
+</body>
+
+</html> <!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Мои заказы</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+</head>
+
+<body>
+
+
+
+<div class="container">
+
+
+
+  <header class="header">
+
+    <h1>Мои заказы</h1>
+
+    <a href="main.html" class="fav-link">⬅ На главную</a>
+
+  </header>
+
+
+
+  <main>
+
+    <div id="orders-list"></div>
+
+  </main>
+
+
+
+</div>
+
+
+
+<script>
+
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+
+
+function renderOrders() {
+
+  const container = document.getElementById("orders-list");
+
+  container.innerHTML = "";
+
+
+
+  if (orders.length === 0) {
+
+    container.innerHTML = "<h2>У вас пока нет заказов 📭</h2>";
+
+    return;
+
+  }
+
+
+
+  orders.forEach((order, index) => {
+
+    const card = document.createElement("div");
+
+    card.className = "card";
+
+    card.style.marginBottom = "25px";
+
+
+
+    let productListHTML = "";
+
+    order.items.forEach(item => {
+
+      productListHTML += `
+
+        <div style="display:flex; align-items:center; gap:10px; margin:10px 0;">
+
+          <img src="${item.img}" style="width:50px; height:50px; border-radius:10px;">
+
+          <p>${item.name} — <b>${item.price} ₸</b></p>
+
+        </div>
+
+      `;
+
+    });
+
+
+
+    card.innerHTML = `
+
+      <h3>Заказ №${index + 1}</h3>
+
+      <p><b>Дата:</b> ${order.date}</p>
+
+      <p><b>Сумма заказа:</b> ${order.total} ₸</p>
+
+      <h4 style="margin-top:10px;">Товары:</h4>
+
+      ${productListHTML}
+
+    `;
+
+
+
+    container.appendChild(card);
+
+  });
+
+}
+
+
+
+renderOrders();
+
+
+
+</script>
+
+
+
+</body>
+
+</html>  const products = [
+
+  { id: 1, name: "Қаймақ", price: 3000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdpzXtNchGwAPAj_KYbdvS3KiftMUm3M32vQ&s" },
+
+  { id: 2, name: "Сүзбе", price: 1600, img: "https://static.ernur.kz/article/5fdc6b3431afa.jpg" },
+
+  { id: 3, name: "Қатық", price: 1500, img: "https://avatars.mds.yandex.net/i?id=293d646aec9c8a4d727884fe4aaa058908f66af2-12569860-images-thumbs&n=13" },
+
+  { id: 4, name: "Ірімшік", price: 3300, img: "https://i.ytimg.com/vi/HGK8KCfRER8/hq720.jpg" },
+
+  { id: 5, name: "Қымыз", price: 1500, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFY4heR2rUQtp9lA5lhMzkk11FkXl77b2_6w&s" },
+
+  { id: 6, name: "Шұбат", price: 1000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRI7CjrUKLcXNbL2hKWwJQ9BUDipMX_iHa2Zw&s" },
+
+  { id: 7, name: "Сүт", price: 500, img: "https://massaget.kz/userdata/news/news_21227/photo.jpg" },
+
+  { id: 8, name: "Айран", price: 500, img: "https://s3.coolclever.tech/img/0000000090042324/1000/35959.webp" },
+
+];
+
+
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+
+
+// Сохраняем товары (для favorites.html)
+
+localStorage.setItem("products", JSON.stringify(products));
+
+
+
+// ================= РЕНДЕР ТОВАРОВ =================
+
+function renderProducts(list = products) {
+
+  const container = document.getElementById("product-list");
+
+  container.innerHTML = "";
+
+
+
+  list.forEach(item => {
+
+    const isFav = favorites.includes(item.id);
+
+    const count = cart.filter(p => p.id === item.id).length;
+
+
+
+    const card = document.createElement("div");
+
+    card.className = "card";
+
+
+
+    card.innerHTML = `
+
+      <div class="favorite" onclick="toggleFavorite(${item.id})">
+
+        ${isFav ? "❤️" : "♡"}
+
+      </div>
+
+
+
+      <div class="img"><img src="${item.img}" alt="${item.name}"></div>
+
+
+
+      <p class="name">${item.name}</p>
+
+      <p class="price">ЦЕНА: <b>${item.price} ₸</b></p>
+
+
+
+      <div class="buttons">
+
+        ${count > 0 ? `<button class="minus" onclick="removeFromCart(${item.id})">-</button>` : ""}
+
+        <button class="add" onclick="addToCart(${item.id})">+</button>
+
+      </div>
+
+    `;
+
+
+
+    container.appendChild(card);
+
+  });
+
+}
+
+
+
+// ================= ИЗБРАННОЕ =================
+
+function toggleFavorite(id) {
+
+  if (favorites.includes(id)) {
+
+    favorites = favorites.filter(f => f !== id);
+
+  } else {
+
+    favorites.push(id);
+
+  }
+
+
+
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+
+  renderProducts(applySearch());
+
+}
+
+
+
+// ================= ПОИСК =================
+
+function applySearch() {
+
+  const q = document.getElementById("searchInput").value.toLowerCase();
+
+  const filtered = products.filter(p => p.name.toLowerCase().includes(q));
+
+  renderProducts(filtered);
+
+  return filtered;
+
+}
+
+
+
+// ================= КОРЗИНА =================
+
+function addToCart(id) {
+
+  const product = products.find(p => p.id === id);
+
+  cart.push(product);
+
+  saveCart();
+
+}
+
+
+
+function removeFromCart(id) {
+
+  const idx = cart.findIndex(p => p.id === id);
+
+  if (idx !== -1) cart.splice(idx, 1);
+
+  saveCart();
+
+}
+
+
+
+function saveCart() {
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  document.getElementById("cart-count").textContent = cart.length;
+
+  applySearch();
+
+}
+
+
+
+// ================= ЗАГРУЗКА =================
+
+document.getElementById("searchInput").addEventListener("input", applySearch);
+
+
+
+document.getElementById("cart-count").textContent = cart.length;
+
+
+
+renderProducts(products); * {
+
+  margin: 0;
+
+  padding: 0;
+
+  box-sizing: border-box;
+
+  font-family: Arial, sans-serif;
+
+}
+
+
+
+/* Background */
+
+body {
+
+  background-image: url(https://bilim-all.kz/uploads/images/2016/04/13/400x276/0d83e8d8e1c6869df284143b1679f69d.jpg);
+
+  display: flex;
+
+  justify-content: center;
+
+}
+
+
+
+/* Main container */
+
+.container {
+
+  background: white;
+
+  width: 90%;
+
+  max-width: 1200px;
+
+  margin: 30px;
+
+  border-radius: 20px;
+
+  padding: 30px;
+
+}
+
+
+
+/* Header */
+
+.header {
+
+  width: 100%;
+
+  padding: 15px 20px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  border-bottom: 1px solid #ddd;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+}
+
+
+
+.header-right {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+}
+
+
+
+.cart-link,
+
+.fav-link,
+
+.zakaz {
+
+  font-size: 26px;
+
+  text-decoration: none;
+
+  color: black;
+
+}
+
+
+
+.registration {
+
+  text-decoration: none;
+
+}
+
+
+
+/* Titles */
+
+main h2 {
+
+  font-size: 28px;
+
+  margin: 20px 0 10px 0;
+
+}
+
+
+
+/* Search bar */
+
+.search input {
+
+  width: 250px;
+
+  padding: 8px 12px;
+
+  border-radius: 10px;
+
+  border: 1px solid #ccc;
+
+}
+
+
+
+/* Product list grid */
+
+.products {
+
+  display: grid;
+
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 20px;
+
+}
+
+
+
+/* Product card */
+
+.card {
+
+  position: relative;
+
+  background: #fff;
+
+  border: 1px solid #eee;
+
+  border-radius: 15px;
+
+  padding: 15px;
+
+  text-align: center;
+
+  transition: 0.2s;
+
+}
+
+
+
+.card:hover {
+
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+
+  transform: translateY(-3px);
+
+}
+
+
+
+/* Favorite heart */
+
+.favorite {
+
+  position: absolute;
+
+  top: 10px;
+
+  left: 10px;
+
+  font-size: 20px;
+
+  cursor: pointer;
+
+}
+
+
+
+/* Image box */
+
+.img {
+
+  height: 150px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  overflow: hidden;
+
+  border-radius: 10px;
+
+}
+
+
+
+.img img {
+
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: cover;
+
+}
+
+
+
+/* Buttons block */
+
+.buttons {
+
+  margin-top: 10px;
+
+  display: flex;
+
+  justify-content: center;
+
+  gap: 10px;
+
+}
+
+
+
+.add, .minus {
+
+  width: 35px;
+
+  height: 35px;
+
+  border-radius: 50%;
+
+  font-size: 22px;
+
+  border: none;
+
+  cursor: pointer;
+
+}
+
+
+
+.add {
+
+  background: #e6e6e6;
+
+}
+
+
+
+.minus {
+
+  background: #ffdddd;
+
+}
+
+
+
+/* ---------------------- */
+
+/* RESPONSIVE BREAKPOINTS */
+
+/* ---------------------- */
+
+
+
+/* Tablets */
+
+@media (max-width: 992px) {
+
+  .products {
+
+    grid-template-columns: repeat(3, 1fr);
+
+  }
+
+}
+
+
+
+/* Phones (large) */
+
+@media (max-width: 768px) {
+
+  .products {
+
+    grid-template-columns: repeat(2, 1fr);
+
+  }
+
+
+
+  .cart-link, .fav-link, .zakaz {
+
+    font-size: 22px;
+
+  }
+
+
+
+  .search input {
+
+    width: 100%;
+
+  }
+
+}
+
+
+
+/* Phones (small) */
+
+@media (max-width: 500px) {
+
+  .products {
+
+    grid-template-columns: repeat(1, 1fr);
+
+  }
+
+
+
+  .card {
+
+    padding: 12px;
+
+  }
+
+
+
+  .img {
+
+    height: 130px;
+
+  }
+
+}

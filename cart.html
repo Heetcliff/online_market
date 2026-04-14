@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина</title>
+
+  <!-- Защита страницы -->
+  <script src="auth.js"></script>
+  <script>requireAuth();</script>
+
+</head>
+
+<style>
+  body {
+    background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+  }
+
+  .container {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(15px);
+    width: 95%;
+    max-width: 500px;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .back {
+    text-decoration: none;
+    color: #00c6ff;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+
+  .back:hover {
+    color: #fff;
+  }
+
+  .cart-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.05);
+    padding: 10px;
+    border-radius: 15px;
+    transition: 0.3s;
+  }
+
+  .item:hover {
+    transform: scale(1.02);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+  }
+
+  .item img {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-right: 10px;
+  }
+
+  .info { flex: 1; }
+
+  .name {
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  .price {
+    color: #ccc;
+  }
+
+  .remove {
+    padding: 6px 10px;
+    background: #ff4d6d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .remove:hover {
+    transform: scale(1.1);
+  }
+
+  .bottom {
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .total {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  #checkout {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(90deg, #00c6ff, #0072ff);
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  #checkout:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 20px rgba(0,198,255,0.5);
+  }
+</style>
+
+<body>
+  <script src="auth.js"></script>
+<script>checkAuth();</script>
+
+
+<div class="container">
+
+  <header>
+    <h1>Корзина</h1>
+    <a href="main.html" class="back">← Назад в магазин</a>
+  </header>
+
+  <div id="cart-items" class="cart-list"></div>
+
+  <div class="bottom">
+    <p class="total">ИТОГО: <span id="total-sum">0 ₸</span></p>
+    <button id="checkout">Оформить заказ</button>
+  </div>
+
+</div>
+
+<script>
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  function renderCart() {
+    const container = document.getElementById("cart-items");
+    const totalSum = document.getElementById("total-sum");
+
+    container.innerHTML = "";
+    let sum = 0;
+
+    cart.forEach((item, index) => {
+      sum += item.price;
+
+      const div = document.createElement("div");
+      div.className = "item";
+
+      div.innerHTML = `
+        <img src="${item.img}">
+        <div class="info">
+          <p class="name">${item.name}</p>
+          <p class="price">${item.price} ₸</p>
+        </div>
+        <button class="remove" onclick="removeItem(${index})">×</button>
+      `;
+
+      container.appendChild(div);
+    });
+
+    totalSum.textContent = sum + " ₸";
+  }
+
+  function removeItem(i) {
+    cart.splice(i, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+  }
+
+  document.getElementById("checkout").onclick = () => {
+    if (cart.length === 0) return alert("Корзина пуста!");
+
+    const sum = cart.reduce((s, p) => s + p.price, 0);
+
+    const newOrder = {
+      date: new Date().toLocaleString(),
+      items: cart,
+      total: sum
+    };
+
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    orders.push(newOrder);
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    alert("Спасибо за заказ! Сумма: " + sum + " ₸");
+
+    cart = [];
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+
+    window.location.href = "orders.html";
+  };
+
+  renderCart();
+</script>
+
+</body>
+</html>
